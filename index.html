@@ -47,7 +47,7 @@
       position: relative;
     }
 
-    /* DJ Light Show Layer (Active when Fullscreen) */
+    /* Fullscreen DJ Light & Color Show */
     #djStage {
       position: fixed;
       inset: 0;
@@ -66,30 +66,30 @@
       position: absolute;
       inset: -20%;
       background:
-        radial-gradient(circle at 25% 30%, rgba(255, 0, 128, 0.55), transparent 45%),
-        radial-gradient(circle at 75% 35%, rgba(0, 229, 255, 0.55), transparent 45%),
-        radial-gradient(circle at 50% 80%, rgba(124, 58, 237, 0.55), transparent 50%);
+        radial-gradient(circle at 25% 30%, rgba(255, 0, 128, 0.6), transparent 45%),
+        radial-gradient(circle at 75% 35%, rgba(0, 229, 255, 0.6), transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(124, 58, 237, 0.6), transparent 50%);
       filter: blur(28px);
-      animation: djColorShift 2.2s infinite alternate ease-in-out;
+      animation: djColorShift 2.1s infinite alternate ease-in-out;
     }
 
     .dj-strobe {
       position: absolute;
       inset: 0;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.1);
       mix-blend-mode: screen;
-      animation: strobeFlash 0.24s infinite steps(2, end);
+      animation: strobeFlash 0.22s infinite steps(2, end);
     }
 
     .dj-beams {
       position: absolute;
       inset: -30%;
       background:
-        conic-gradient(from 0deg at 20% 0%, transparent 0deg, rgba(0, 255, 200, 0.42) 18deg, transparent 36deg,
-                       rgba(255, 20, 147, 0.42) 95deg, transparent 115deg,
-                       rgba(59, 130, 246, 0.48) 180deg, transparent 205deg,
-                       rgba(250, 204, 21, 0.38) 270deg, transparent 295deg);
-      animation: beamSweep 4.5s infinite linear;
+        conic-gradient(from 0deg at 20% 0%, transparent 0deg, rgba(0, 255, 200, 0.45) 18deg, transparent 36deg,
+                       rgba(255, 20, 147, 0.45) 95deg, transparent 115deg,
+                       rgba(59, 130, 246, 0.5) 180deg, transparent 205deg,
+                       rgba(250, 204, 21, 0.42) 270deg, transparent 295deg);
+      animation: beamSweep 4.2s infinite linear;
       transform-origin: top center;
     }
 
@@ -116,7 +116,7 @@
         0 0 18px rgba(0, 229, 255, 0.9),
         0 0 38px rgba(236, 72, 153, 0.85),
         0 0 64px rgba(139, 92, 246, 0.8);
-      animation: neonBeat 0.48s infinite alternate ease-in-out;
+      animation: neonBeat 0.45s infinite alternate ease-in-out;
     }
 
     .dj-sub {
@@ -144,23 +144,23 @@
       border-radius: 999px;
       background: linear-gradient(180deg, #f472b6, #22d3ee, #818cf8);
       box-shadow: 0 0 14px rgba(34, 211, 238, 0.75);
-      animation: stageBar 0.45s infinite alternate ease-in-out;
+      animation: stageBar 0.42s infinite alternate ease-in-out;
     }
 
     .eq-stage span:nth-child(2n) {
-      animation-duration: 0.34s;
+      animation-duration: 0.32s;
       background: linear-gradient(180deg, #facc15, #ec4899, #3b82f6);
     }
 
     .eq-stage span:nth-child(3n) {
-      animation-duration: 0.56s;
+      animation-duration: 0.54s;
       background: linear-gradient(180deg, #4ade80, #06b6d4, #a855f7);
     }
 
     @keyframes djColorShift {
       0% { filter: hue-rotate(0deg) blur(26px); transform: scale(1); }
-      50% { filter: hue-rotate(140deg) blur(32px); transform: scale(1.08); }
-      100% { filter: hue-rotate(300deg) blur(26px); transform: scale(1.02); }
+      50% { filter: hue-rotate(150deg) blur(32px); transform: scale(1.08); }
+      100% { filter: hue-rotate(310deg) blur(26px); transform: scale(1.02); }
     }
 
     @keyframes strobeFlash {
@@ -412,8 +412,8 @@
     </div>
   </div>
 
-  <!-- Background Audio (No Mute/Stop UI) -->
-  <audio id="bgAudio" loop preload="auto">
+  <!-- Background Audio (Starts muted on load, unmutes & plays on first gesture) -->
+  <audio id="bgAudio" loop preload="auto" muted playsinline>
     <source src="music.mp3" type="audio/mpeg" />
   </audio>
 
@@ -435,7 +435,7 @@
     <div>
       <div class="pill">⚡ Fullscreen Audio &amp; Color Light Engine</div>
       <h1>Instant Sound &amp; <span class="grad-text">DJ Color Lights</span> on Fullscreen</h1>
-      <p>Click or tap anywhere to lock fullscreen mode, start background music continuously, and trigger multi-color DJ strobe &amp; laser beams across the entire display.</p>
+      <p>Click or tap anywhere to lock fullscreen mode, unmute background music continuously, and trigger multi-color DJ strobe &amp; laser beams across the entire display.</p>
       <div class="hero-actions">
         <button id="enterArenaBtn" class="btn btn-primary" type="button">Enter Fullscreen &amp; Beat</button>
         <a href="#features" class="btn btn-ghost">System Specs</a>
@@ -470,7 +470,7 @@
     <div class="cards-3">
       <div class="card">
         <h3>Continuous Audio</h3>
-        <p>Plays <code>music.mp3</code> in a continuous loop with zero mute or stop controls on the interface.</p>
+        <p>Preloads <code>music.mp3</code> in a continuous loop with zero mute or stop controls on the interface.</p>
       </div>
       <div class="card">
         <h3>Multi-Color DJ Beams</h3>
@@ -487,12 +487,12 @@
     <h2>How It Behaves</h2>
     <div class="cards-3">
       <div class="card">
-        <h3>First Tap Trigger</h3>
-        <p>Browsers require a user tap/click to enter fullscreen and allow sound—first interaction starts both immediately.</p>
+        <h3>Muted Pre-Start</h3>
+        <p>Starts playing muted on page load so the media element is ready, then unmutes and locks fullscreen on first click/tap/key.</p>
       </div>
       <div class="card">
-        <h3>Re-Trigger Audio</h3>
-        <p>If audio ever pauses due to tab switching, any click/tap on the screen resumes playback right away.</p>
+        <h3>Continuous Loop</h3>
+        <p>Loops <code>music.mp3</code> continuously without any pause or stop button in the UI.</p>
       </div>
       <div class="card">
         <h3>Clean GitHub Hosting</h3>
@@ -575,36 +575,38 @@
       }, 420);
     }
 
-    function forcePlayMusic() {
+    function unmuteAndPlay() {
       audioEl.muted = false;
       audioEl.volume = 1.0;
-      audioEl.play().catch(() => {
-        startSynthFallback();
-      });
+      const playPromise = audioEl.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          startSynthFallback();
+        });
+      }
     }
 
     function engageArena() {
       goFullscreen();
-      forcePlayMusic();
+      unmuteAndPlay();
     }
+
+    window.addEventListener("load", () => {
+      audioEl.muted = true;
+      audioEl.play().catch(() => {});
+    });
 
     enterArenaBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       engageArena();
     });
 
-    // Any click/tap ensures fullscreen + continuous music
-    document.addEventListener("pointerdown", () => {
-      engageArena();
+    ["pointerdown", "click", "keydown", "touchstart"].forEach((evt) => {
+      document.addEventListener(evt, engageArena, { passive: true });
     });
 
-    ["fullscreenchange", "webkitfullscreenchange", "mozfullscreenchange", "MSFullscreenChange"].forEach(evt => {
+    ["fullscreenchange", "webkitfullscreenchange", "mozfullscreenchange", "MSFullscreenChange"].forEach((evt) => {
       document.addEventListener(evt, syncStageState);
-    });
-
-    window.addEventListener("load", () => {
-      forcePlayMusic();
-      goFullscreen();
     });
   </script>
 </body>
