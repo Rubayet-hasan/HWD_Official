@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg: #05070e;
-      --surface: rgba(14, 20, 38, 0.86);
+      --surface: rgba(14, 20, 38, 0.88);
       --primary: #3b82f6;
       --accent: #06b6d4;
       --pink: #ec4899;
@@ -47,6 +47,66 @@
       position: relative;
     }
 
+    /* Sound Status Bar (Shows clearly if audio is playing or waiting for tap) */
+    .sound-banner {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 250;
+      background: rgba(10, 15, 30, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      backdrop-filter: blur(12px);
+      padding: 0.65rem 1.15rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #f8fafc;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      max-width: calc(100vw - 24px);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .wave-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 16px;
+    }
+
+    .wave-bars span {
+      width: 3px;
+      height: 4px;
+      border-radius: 999px;
+      background: #38bdf8;
+      opacity: 0.45;
+    }
+
+    body.sound-live .wave-bars span {
+      opacity: 1;
+      background: #4ade80;
+      animation: waveAnim 0.55s infinite alternate ease-in-out;
+    }
+
+    body.sound-live .wave-bars span:nth-child(2) {
+      animation-delay: 0.14s;
+    }
+    body.sound-live .wave-bars span:nth-child(3) {
+      animation-delay: 0.28s;
+    }
+    body.sound-live .wave-bars span:nth-child(4) {
+      animation-delay: 0.42s;
+    }
+
+    @keyframes waveAnim {
+      0% { height: 4px; }
+      100% { height: 16px; }
+    }
+
     /* Fullscreen DJ Light & Color Show */
     #djStage {
       position: fixed;
@@ -66,9 +126,9 @@
       position: absolute;
       inset: -20%;
       background:
-        radial-gradient(circle at 25% 30%, rgba(255, 0, 128, 0.6), transparent 45%),
-        radial-gradient(circle at 75% 35%, rgba(0, 229, 255, 0.6), transparent 45%),
-        radial-gradient(circle at 50% 80%, rgba(124, 58, 237, 0.6), transparent 50%);
+        radial-gradient(circle at 25% 30%, rgba(255, 0, 128, 0.62), transparent 45%),
+        radial-gradient(circle at 75% 35%, rgba(0, 229, 255, 0.62), transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(124, 58, 237, 0.62), transparent 50%);
       filter: blur(28px);
       animation: djColorShift 2.1s infinite alternate ease-in-out;
     }
@@ -185,7 +245,7 @@
       100% { height: 82px; }
     }
 
-    /* Normal Page Styles */
+    /* Page Layout */
     header {
       position: sticky;
       top: 0;
@@ -379,7 +439,7 @@
     footer {
       border-top: 1px solid var(--border);
       text-align: center;
-      padding: 2rem 1.5rem;
+      padding: 2rem 1.5rem 5rem;
       color: var(--muted);
       font-size: 0.88rem;
     }
@@ -412,8 +472,16 @@
     </div>
   </div>
 
-  <!-- Background Audio (Starts muted on load, unmutes & plays on first gesture) -->
-  <audio id="bgAudio" loop preload="auto" muted playsinline>
+  <!-- Live Sound Indicator -->
+  <div id="soundBanner" class="sound-banner">
+    <div class="wave-bars">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <span id="soundStatusText">Tap anywhere for sound &amp; fullscreen</span>
+  </div>
+
+  <!-- Background Audio -->
+  <audio id="bgAudio" loop preload="auto" playsinline>
     <source src="music.mp3" type="audio/mpeg" />
   </audio>
 
@@ -435,7 +503,7 @@
     <div>
       <div class="pill">⚡ Fullscreen Audio &amp; Color Light Engine</div>
       <h1>Instant Sound &amp; <span class="grad-text">DJ Color Lights</span> on Fullscreen</h1>
-      <p>Click or tap anywhere to lock fullscreen mode, unmute background music continuously, and trigger multi-color DJ strobe &amp; laser beams across the entire display.</p>
+      <p>Click or tap anywhere to lock fullscreen mode, start background music continuously, and trigger multi-color DJ strobe &amp; laser beams across the entire display.</p>
       <div class="hero-actions">
         <button id="enterArenaBtn" class="btn btn-primary" type="button">Enter Fullscreen &amp; Beat</button>
         <a href="#features" class="btn btn-ghost">System Specs</a>
@@ -447,7 +515,7 @@
       <div class="metric-grid">
         <div class="metric">
           <span>Audio Loop</span>
-          <strong>Locked On</strong>
+          <strong id="audioStateLabel">Standby</strong>
         </div>
         <div class="metric">
           <span>Light Rig</span>
@@ -459,7 +527,7 @@
         </div>
         <div class="metric">
           <span>Mode</span>
-          <strong>Fullscreen</strong>
+          <strong id="fsStateLabel">Windowed</strong>
         </div>
       </div>
     </div>
@@ -470,7 +538,7 @@
     <div class="cards-3">
       <div class="card">
         <h3>Continuous Audio</h3>
-        <p>Preloads <code>music.mp3</code> in a continuous loop with zero mute or stop controls on the interface.</p>
+        <p>Plays <code>music.mp3</code> in a continuous loop with zero mute or stop controls on the interface.</p>
       </div>
       <div class="card">
         <h3>Multi-Color DJ Beams</h3>
@@ -487,12 +555,12 @@
     <h2>How It Behaves</h2>
     <div class="cards-3">
       <div class="card">
-        <h3>Muted Pre-Start</h3>
-        <p>Starts playing muted on page load so the media element is ready, then unmutes and locks fullscreen on first click/tap/key.</p>
+        <h3>Live Sound Meter</h3>
+        <p>Shows clearly when audio is actively playing vs. waiting for your first tap due to browser autoplay rules.</p>
       </div>
       <div class="card">
-        <h3>Continuous Loop</h3>
-        <p>Loops <code>music.mp3</code> continuously without any pause or stop button in the UI.</p>
+        <h3>One-Tap Unlock</h3>
+        <p>Your first click, tap, or key press immediately starts the music and switches to fullscreen DJ lights.</p>
       </div>
       <div class="card">
         <h3>Clean GitHub Hosting</h3>
@@ -508,6 +576,9 @@
   <script>
     const audioEl = document.getElementById("bgAudio");
     const enterArenaBtn = document.getElementById("enterArenaBtn");
+    const soundStatusText = document.getElementById("soundStatusText");
+    const audioStateLabel = document.getElementById("audioStateLabel");
+    const fsStateLabel = document.getElementById("fsStateLabel");
 
     let audioCtx = null;
     let synthInterval = null;
@@ -523,7 +594,21 @@
     }
 
     function syncStageState() {
-      document.body.classList.toggle("dj-active", isFullscreenNow());
+      const fs = isFullscreenNow();
+      document.body.classList.toggle("dj-active", fs);
+      fsStateLabel.textContent = fs ? "Fullscreen" : "Windowed";
+    }
+
+    function markSoundLive(sourceLabel) {
+      document.body.classList.add("sound-live");
+      audioStateLabel.textContent = "Playing";
+      soundStatusText.textContent = "Playing: " + sourceLabel;
+    }
+
+    function markSoundWaiting() {
+      document.body.classList.remove("sound-live");
+      audioStateLabel.textContent = "Tap Required";
+      soundStatusText.textContent = "Tap anywhere to start music & fullscreen";
     }
 
     async function goFullscreen() {
@@ -547,9 +632,9 @@
     }
 
     function startSynthFallback() {
-      if (synthInterval) return;
+      if (synthInterval) return true;
       const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return;
+      if (!AudioContext) return false;
       audioCtx = audioCtx || new AudioContext();
       if (audioCtx.state === "suspended") {
         audioCtx.resume();
@@ -573,27 +658,45 @@
         osc.stop(audioCtx.currentTime + 0.36);
         beatStep++;
       }, 420);
+
+      markSoundLive("Synth Beat");
+      return true;
     }
 
-    function unmuteAndPlay() {
+    function startMusic(fromUserGesture) {
       audioEl.muted = false;
       audioEl.volume = 1.0;
-      const playPromise = audioEl.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {
-          startSynthFallback();
+
+      const p = audioEl.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          markSoundLive("music.mp3");
+        }).catch(() => {
+          if (fromUserGesture) {
+            startSynthFallback();
+          } else {
+            markSoundWaiting();
+          }
         });
       }
     }
 
     function engageArena() {
       goFullscreen();
-      unmuteAndPlay();
+      startMusic(true);
     }
 
+    audioEl.addEventListener("playing", () => {
+      markSoundLive("music.mp3");
+    });
+
+    audioEl.addEventListener("error", () => {
+      soundStatusText.textContent = "music.mp3 not found — tap for beat";
+    });
+
     window.addEventListener("load", () => {
-      audioEl.muted = true;
-      audioEl.play().catch(() => {});
+      startMusic(false);
+      syncStageState();
     });
 
     enterArenaBtn.addEventListener("click", (e) => {
