@@ -3,19 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>AETHER LABS — Enterprise Digital & Cloud Systems</title>
+  <title>AETHER DJ — Live Sound &amp; Light Arena</title>
   <style>
     :root {
-      --bg: #070b14;
-      --surface: #0e1525;
-      --surface-2: #151f36;
+      --bg: #05070e;
+      --surface: rgba(14, 20, 38, 0.86);
       --primary: #3b82f6;
       --accent: #06b6d4;
+      --pink: #ec4899;
       --purple: #8b5cf6;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: rgba(148, 163, 184, 0.14);
-      --glow: rgba(59, 130, 246, 0.28);
+      --border: rgba(148, 163, 184, 0.16);
     }
 
     *, *::before, *::after {
@@ -39,120 +38,160 @@
       min-height: 100vh;
       min-height: 100dvh;
       background:
-        radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.14), transparent 35%),
-        radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.12), transparent 35%),
+        radial-gradient(circle at 18% 15%, rgba(59, 130, 246, 0.16), transparent 36%),
+        radial-gradient(circle at 82% 18%, rgba(236, 72, 153, 0.14), transparent 36%),
         var(--bg);
       color: var(--text);
       line-height: 1.65;
       overflow-x: clip;
+      position: relative;
     }
 
-    /* Fullscreen or normal mode container sizing */
-    :fullscreen,
-    ::backdrop {
-      width: 100vw;
-      height: 100vh;
-      background-color: var(--bg);
-    }
-
-    /* Audio Toast Banner */
-    .audio-notice {
+    /* DJ Light Show Layer (Active when Fullscreen) */
+    #djStage {
       position: fixed;
-      bottom: 84px;
-      right: 22px;
-      z-index: 200;
-      background: rgba(14, 21, 37, 0.94);
-      border: 1px solid rgba(59, 130, 246, 0.45);
-      backdrop-filter: blur(12px);
-      padding: 0.65rem 1rem;
-      border-radius: 12px;
-      font-size: 0.82rem;
-      color: #e2e8f0;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      max-width: calc(100vw - 44px);
-      transition: opacity 0.3s ease, transform 0.3s ease;
-    }
-
-    .audio-notice.hidden {
-      opacity: 0;
-      transform: translateY(8px);
+      inset: 0;
+      z-index: 999;
+      display: none;
+      overflow: hidden;
+      background: #03040a;
       pointer-events: none;
     }
 
-    /* Floating Controls */
-    .fab-group {
-      position: fixed;
-      bottom: 22px;
-      right: 22px;
-      z-index: 200;
+    body.dj-active #djStage {
+      display: block;
+    }
+
+    .dj-bg-pulse {
+      position: absolute;
+      inset: -20%;
+      background:
+        radial-gradient(circle at 25% 30%, rgba(255, 0, 128, 0.55), transparent 45%),
+        radial-gradient(circle at 75% 35%, rgba(0, 229, 255, 0.55), transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(124, 58, 237, 0.55), transparent 50%);
+      filter: blur(28px);
+      animation: djColorShift 2.2s infinite alternate ease-in-out;
+    }
+
+    .dj-strobe {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.08);
+      mix-blend-mode: screen;
+      animation: strobeFlash 0.24s infinite steps(2, end);
+    }
+
+    .dj-beams {
+      position: absolute;
+      inset: -30%;
+      background:
+        conic-gradient(from 0deg at 20% 0%, transparent 0deg, rgba(0, 255, 200, 0.42) 18deg, transparent 36deg,
+                       rgba(255, 20, 147, 0.42) 95deg, transparent 115deg,
+                       rgba(59, 130, 246, 0.48) 180deg, transparent 205deg,
+                       rgba(250, 204, 21, 0.38) 270deg, transparent 295deg);
+      animation: beamSweep 4.5s infinite linear;
+      transform-origin: top center;
+    }
+
+    .dj-hud {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 0.55rem;
-      max-width: calc(100vw - 44px);
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
     }
 
-    .fab-btn {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.7rem 1rem;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #121c33, #1b2847);
-      border: 1px solid rgba(96, 165, 250, 0.45);
-      color: var(--text);
-      cursor: pointer;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-      transition: transform 0.2s ease, border-color 0.2s ease;
-      font-size: 0.82rem;
-      font-weight: 600;
-      white-space: nowrap;
+    .dj-title {
+      font-size: clamp(2.4rem, 7vw, 5.2rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow:
+        0 0 18px rgba(0, 229, 255, 0.9),
+        0 0 38px rgba(236, 72, 153, 0.85),
+        0 0 64px rgba(139, 92, 246, 0.8);
+      animation: neonBeat 0.48s infinite alternate ease-in-out;
     }
 
-    .fab-btn:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent);
+    .dj-sub {
+      margin-top: 0.85rem;
+      font-size: clamp(0.95rem, 2.2vw, 1.35rem);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #67e8f9;
+      text-shadow: 0 0 16px rgba(103, 232, 249, 0.8);
     }
 
-    .eq-bars {
+    .eq-stage {
+      margin-top: 2.2rem;
       display: flex;
       align-items: flex-end;
-      gap: 2.5px;
-      height: 15px;
+      justify-content: center;
+      gap: 8px;
+      height: 84px;
     }
 
-    .eq-bars span {
-      width: 3px;
-      height: 5px;
+    .eq-stage span {
+      width: 10px;
+      height: 24px;
       border-radius: 999px;
-      background: var(--accent);
-      transition: height 0.2s;
+      background: linear-gradient(180deg, #f472b6, #22d3ee, #818cf8);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.75);
+      animation: stageBar 0.45s infinite alternate ease-in-out;
     }
 
-    .fab-btn.playing .eq-bars span:nth-child(1) {
-      animation: eq 0.8s infinite ease-in-out;
-    }
-    .fab-btn.playing .eq-bars span:nth-child(2) {
-      animation: eq 0.65s infinite ease-in-out 0.15s;
-    }
-    .fab-btn.playing .eq-bars span:nth-child(3) {
-      animation: eq 0.9s infinite ease-in-out 0.3s;
+    .eq-stage span:nth-child(2n) {
+      animation-duration: 0.34s;
+      background: linear-gradient(180deg, #facc15, #ec4899, #3b82f6);
     }
 
-    @keyframes eq {
-      0%, 100% { height: 4px; }
-      50% { height: 15px; }
+    .eq-stage span:nth-child(3n) {
+      animation-duration: 0.56s;
+      background: linear-gradient(180deg, #4ade80, #06b6d4, #a855f7);
     }
 
-    /* Header */
+    @keyframes djColorShift {
+      0% { filter: hue-rotate(0deg) blur(26px); transform: scale(1); }
+      50% { filter: hue-rotate(140deg) blur(32px); transform: scale(1.08); }
+      100% { filter: hue-rotate(300deg) blur(26px); transform: scale(1.02); }
+    }
+
+    @keyframes strobeFlash {
+      0%, 82% { opacity: 0; }
+      85%, 94% { opacity: 0.85; }
+      95%, 100% { opacity: 0; }
+    }
+
+    @keyframes beamSweep {
+      0% { transform: rotate(-28deg); }
+      50% { transform: rotate(28deg); }
+      100% { transform: rotate(-28deg); }
+    }
+
+    @keyframes neonBeat {
+      0% { transform: scale(0.98); }
+      100% { transform: scale(1.04); }
+    }
+
+    @keyframes stageBar {
+      0% { height: 14px; }
+      100% { height: 82px; }
+    }
+
+    /* Normal Page Styles */
     header {
       position: sticky;
       top: 0;
       z-index: 100;
       width: 100%;
-      background: rgba(7, 11, 20, 0.82);
+      background: rgba(5, 7, 14, 0.84);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
@@ -177,18 +216,16 @@
       font-weight: 800;
       font-size: 1.25rem;
       letter-spacing: -0.02em;
-      flex-shrink: 0;
     }
 
     .brand-mark {
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--primary), var(--purple));
+      background: linear-gradient(135deg, var(--primary), var(--pink));
       display: grid;
       place-items: center;
       font-size: 0.95rem;
-      box-shadow: 0 0 18px var(--glow);
     }
 
     nav {
@@ -201,7 +238,6 @@
       color: var(--muted);
       font-size: 0.92rem;
       font-weight: 500;
-      transition: color 0.2s;
     }
 
     nav a:hover {
@@ -212,7 +248,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.45rem;
       padding: 0.78rem 1.45rem;
       border-radius: 10px;
       font-weight: 600;
@@ -220,18 +255,11 @@
       text-decoration: none;
       border: none;
       cursor: pointer;
-      transition: all 0.22s ease;
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--primary), var(--accent));
+      background: linear-gradient(135deg, var(--primary), var(--pink));
       color: #fff;
-      box-shadow: 0 8px 24px var(--glow);
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.07);
     }
 
     .btn-ghost {
@@ -240,11 +268,6 @@
       border: 1px solid var(--border);
     }
 
-    .btn-ghost:hover {
-      background: var(--surface-2);
-    }
-
-    /* Hero */
     .hero {
       width: 100%;
       max-width: 1180px;
@@ -258,13 +281,11 @@
 
     .pill {
       display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
       padding: 0.35rem 0.85rem;
       border-radius: 999px;
-      background: rgba(59, 130, 246, 0.12);
-      border: 1px solid rgba(59, 130, 246, 0.32);
-      color: #7dd3fc;
+      background: rgba(236, 72, 153, 0.14);
+      border: 1px solid rgba(236, 72, 153, 0.35);
+      color: #f9a8d4;
       font-size: 0.8rem;
       font-weight: 600;
       margin-bottom: 1.2rem;
@@ -276,11 +297,10 @@
       font-weight: 850;
       letter-spacing: -0.03em;
       margin-bottom: 1.15rem;
-      overflow-wrap: break-word;
     }
 
     .grad-text {
-      background: linear-gradient(90deg, #60a5fa, #22d3ee, #a78bfa);
+      background: linear-gradient(90deg, #60a5fa, #f472b6, #22d3ee);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -298,55 +318,25 @@
       gap: 0.9rem;
     }
 
-    /* Live Telemetry Card */
-    .telemetry-card {
-      width: 100%;
-      background: linear-gradient(180deg, rgba(21, 31, 54, 0.9), rgba(14, 21, 37, 0.95));
+    .panel-box {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 1.6rem;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
-    }
-
-    .telemetry-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.2rem;
-      padding-bottom: 0.9rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .status-dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      font-size: 0.82rem;
-      color: #34d399;
-      font-weight: 600;
-    }
-
-    .status-dot::before {
-      content: "";
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #34d399;
-      box-shadow: 0 0 10px #34d399;
     }
 
     .metric-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.9rem;
+      margin-top: 1rem;
     }
 
     .metric {
-      background: rgba(7, 11, 20, 0.65);
+      background: rgba(5, 7, 14, 0.7);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 0.95rem;
-      min-width: 0;
     }
 
     .metric span {
@@ -356,37 +346,21 @@
     }
 
     .metric strong {
-      font-size: 1.3rem;
-      color: var(--text);
+      font-size: 1.25rem;
     }
 
-    /* Sections */
     section {
       width: 100%;
       max-width: 1180px;
       margin: auto;
-      padding: 4.2rem 1.5rem;
-    }
-
-    .sec-head {
-      margin-bottom: 2.5rem;
-    }
-
-    .sec-head h2 {
-      font-size: clamp(1.6rem, 3vw, 2.25rem);
-      letter-spacing: -0.02em;
-      margin-bottom: 0.45rem;
-    }
-
-    .sec-head p {
-      color: var(--muted);
-      max-width: 580px;
+      padding: 4rem 1.5rem;
     }
 
     .cards-3 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 1.4rem;
+      margin-top: 1.8rem;
     }
 
     .card {
@@ -394,282 +368,152 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 1.75rem;
-      transition: transform 0.22s ease, border-color 0.22s ease;
-      min-width: 0;
-    }
-
-    .card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(59, 130, 246, 0.45);
-    }
-
-    .card h3 {
-      font-size: 1.15rem;
-      margin-bottom: 0.55rem;
     }
 
     .card p {
       color: var(--muted);
       font-size: 0.93rem;
-    }
-
-    .badge-tag {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent);
-      margin-bottom: 0.7rem;
-    }
-
-    /* Contact */
-    .contact-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 2.2rem;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-      gap: 2rem;
-    }
-
-    .field {
-      margin-bottom: 1rem;
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 0.35rem;
-    }
-
-    .field input,
-    .field textarea {
-      width: 100%;
-      max-width: 100%;
-      padding: 0.8rem 0.95rem;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.93rem;
-      outline: none;
-    }
-
-    .field input:focus,
-    .field textarea:focus {
-      border-color: var(--primary);
+      margin-top: 0.45rem;
     }
 
     footer {
-      width: 100%;
       border-top: 1px solid var(--border);
       text-align: center;
-      padding: 2rem 1.5rem 5.5rem;
+      padding: 2rem 1.5rem;
       color: var(--muted);
       font-size: 0.88rem;
     }
 
     @media (max-width: 860px) {
-      .hero,
-      .contact-panel {
+      .hero {
         grid-template-columns: 1fr;
       }
       nav {
         display: none;
-      }
-      .fab-group {
-        right: 12px;
-        bottom: 12px;
-      }
-      .fab-btn {
-        padding: 0.62rem 0.85rem;
-        font-size: 0.78rem;
       }
     }
   </style>
 </head>
 <body>
 
+  <!-- Fullscreen DJ Light & Color Stage -->
+  <div id="djStage" aria-hidden="true">
+    <div class="dj-bg-pulse"></div>
+    <div class="dj-beams"></div>
+    <div class="dj-strobe"></div>
+    <div class="dj-hud">
+      <div class="dj-title">DJ LIGHT ARENA</div>
+      <div class="dj-sub">FULLSCREEN PULSE • LIVE COLOR BEAMS</div>
+      <div class="eq-stage">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Background Audio (No Mute/Stop UI) -->
   <audio id="bgAudio" loop preload="auto">
     <source src="music.mp3" type="audio/mpeg" />
   </audio>
-
-  <div id="audioNotice" class="audio-notice">
-    <span>🔊 Tap anywhere to enable fullscreen &amp; audio</span>
-  </div>
-
-  <div class="fab-group">
-    <button id="fsBtn" class="fab-btn" type="button" aria-label="Toggle Fullscreen">
-      <span id="fsLabel">⛶ Fullscreen</span>
-    </button>
-
-    <button id="musicBtn" class="fab-btn" type="button" aria-label="Toggle Background Music">
-      <div class="eq-bars">
-        <span></span><span></span><span></span>
-      </div>
-      <span id="musicLabel">Audio Off</span>
-    </button>
-  </div>
 
   <header>
     <div class="nav-wrap">
       <a href="#" class="brand">
         <span class="brand-mark">A</span>
-        <span>AETHER LABS</span>
+        <span>AETHER DJ</span>
       </a>
       <nav>
-        <a href="#capabilities">Capabilities</a>
-        <a href="#architecture">Architecture</a>
-        <a href="#contact">Contact</a>
+        <a href="#features">Systems</a>
+        <a href="#stage-info">Light Rig</a>
       </nav>
-      <a href="#contact" class="btn btn-primary" style="padding: 0.62rem 1.1rem; font-size: 0.86rem;">Book Consultation</a>
+      <a href="#features" class="btn btn-primary" style="padding: 0.6rem 1.1rem; font-size: 0.86rem;">Launch Arena</a>
     </div>
   </header>
 
-  <section class="hero" style="padding-top: 4.8rem;">
+  <section class="hero">
     <div>
-      <div class="pill">⚡ Production-Grade Digital Infrastructure</div>
-      <h1>Engineered for Speed, Scale &amp; <span class="grad-text">Zero Friction</span></h1>
-      <p>We design high-performance web applications, edge-ready frontends, and resilient software systems built for modern teams.</p>
+      <div class="pill">⚡ Fullscreen Audio &amp; Color Light Engine</div>
+      <h1>Instant Sound &amp; <span class="grad-text">DJ Color Lights</span> on Fullscreen</h1>
+      <p>Click or tap anywhere to lock fullscreen mode, start background music continuously, and trigger multi-color DJ strobe &amp; laser beams across the entire display.</p>
       <div class="hero-actions">
-        <a href="#architecture" class="btn btn-primary">Explore Architecture</a>
-        <a href="#contact" class="btn btn-ghost">Start a Build</a>
+        <button id="enterArenaBtn" class="btn btn-primary" type="button">Enter Fullscreen &amp; Beat</button>
+        <a href="#features" class="btn btn-ghost">System Specs</a>
       </div>
     </div>
 
-    <div class="telemetry-card">
-      <div class="telemetry-top">
-        <strong style="font-size: 0.95rem;">System Status</strong>
-        <span class="status-dot">Operational</span>
-      </div>
+    <div class="panel-box">
+      <strong style="font-size: 0.95rem;">Arena Output Status</strong>
       <div class="metric-grid">
         <div class="metric">
-          <span>Global Latency</span>
-          <strong>18 ms</strong>
+          <span>Audio Loop</span>
+          <strong>Locked On</strong>
         </div>
         <div class="metric">
-          <span>Uptime SLA</span>
-          <strong>99.99%</strong>
+          <span>Light Rig</span>
+          <strong>RGB Strobe</strong>
         </div>
         <div class="metric">
-          <span>Lighthouse Score</span>
-          <strong>99 / 100</strong>
+          <span>Viewport</span>
+          <strong>100% Scale</strong>
         </div>
         <div class="metric">
-          <span>Edge Nodes</span>
-          <strong>42 Regions</strong>
+          <span>Mode</span>
+          <strong>Fullscreen</strong>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="capabilities">
-    <div class="sec-head">
-      <h2>Core Capabilities</h2>
-      <p>Clean engineering, fast load times, and maintainable code ready for static or cloud deployment.</p>
-    </div>
+  <section id="features">
+    <h2>Arena Capabilities</h2>
     <div class="cards-3">
       <div class="card">
-        <span class="badge-tag">01 / Frontend</span>
-        <h3>High-FPS Web Interfaces</h3>
-        <p>Responsive layouts, smooth GPU-accelerated transitions, and accessible UI components across desktop and mobile.</p>
+        <h3>Continuous Audio</h3>
+        <p>Plays <code>music.mp3</code> in a continuous loop with zero mute or stop controls on the interface.</p>
       </div>
       <div class="card">
-        <span class="badge-tag">02 / Systems</span>
-        <h3>Modular Architecture</h3>
-        <p>Structured components, predictable state handling, and clean APIs designed to scale without rewrites.</p>
+        <h3>Multi-Color DJ Beams</h3>
+        <p>Sweeping RGB spotlights, color hue shifts, and high-speed strobe flashes activate automatically in fullscreen.</p>
       </div>
       <div class="card">
-        <span class="badge-tag">03 / Delivery</span>
-        <h3>Instant Edge Deployment</h3>
-        <p>Optimized static assets and automated workflows ready for GitHub Pages and global CDN delivery.</p>
+        <h3>Anti-Shrink Layout</h3>
+        <p>Locked full-viewport sizing (<code>100vw</code> / <code>100dvh</code>) prevents unwanted layout shrinking across screens.</p>
       </div>
     </div>
   </section>
 
-  <section id="architecture">
-    <div class="sec-head">
-      <h2>Featured Solutions</h2>
-      <p>Representative platforms engineered with precision and clarity.</p>
-    </div>
+  <section id="stage-info">
+    <h2>How It Behaves</h2>
     <div class="cards-3">
       <div class="card">
-        <span class="badge-tag">Analytics</span>
-        <h3>PulseMetrics Suite</h3>
-        <p>Real-time performance monitoring and operational reporting with low-overhead visualizations.</p>
+        <h3>First Tap Trigger</h3>
+        <p>Browsers require a user tap/click to enter fullscreen and allow sound—first interaction starts both immediately.</p>
       </div>
       <div class="card">
-        <span class="badge-tag">Commerce</span>
-        <h3>Kinetix Checkout</h3>
-        <p>Sub-second catalog browsing, instant filtering, and streamlined conversion flows.</p>
+        <h3>Re-Trigger Audio</h3>
+        <p>If audio ever pauses due to tab switching, any click/tap on the screen resumes playback right away.</p>
       </div>
       <div class="card">
-        <span class="badge-tag">Portal</span>
-        <h3>GridOps Console</h3>
-        <p>Unified workspace for managing distributed devices, configurations, and live alerts.</p>
+        <h3>Clean GitHub Hosting</h3>
+        <p>Keep <code>index.html</code> and <code>music.mp3</code> in the root of your public GitHub Pages repository.</p>
       </div>
-    </div>
-  </section>
-
-  <section id="contact">
-    <div class="sec-head">
-      <h2>Get in Touch</h2>
-      <p>Share your requirements and timeline to get a technical roadmap.</p>
-    </div>
-    <div class="contact-panel">
-      <div>
-        <h3 style="margin-bottom: 0.6rem;">Direct Engineering Inquiry</h3>
-        <p style="color: var(--muted); font-size: 0.94rem; margin-bottom: 1.2rem;">
-          Whether you need a sleek product landing page, an interactive web tool, or a full custom build, send the details here.
-        </p>
-        <p style="color: var(--muted); font-size: 0.88rem;">
-          • Static-ready single-file HTML/CSS/JS<br />
-          • Mobile &amp; desktop responsive<br />
-          • Custom background audio support
-        </p>
-      </div>
-      <form id="inquiryForm">
-        <div class="field">
-          <label for="cName">Name</label>
-          <input id="cName" type="text" placeholder="Your name" required />
-        </div>
-        <div class="field">
-          <label for="cEmail">Email</label>
-          <input id="cEmail" type="email" placeholder="name@company.com" required />
-        </div>
-        <div class="field">
-          <label for="cMsg">Project Brief</label>
-          <textarea id="cMsg" rows="3" placeholder="What are we building?" required></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Brief</button>
-        <p id="cStatus" style="color: #34d399; font-size: 0.88rem; margin-top: 0.75rem; display: none;">
-          ✓ Inquiry recorded locally. Connect a backend or Formspree endpoint to receive emails.
-        </p>
-      </form>
     </div>
   </section>
 
   <footer>
-    <p>© 2026 AETHER LABS. Built for speed &amp; clarity.</p>
+    <p>© 2026 AETHER DJ — Fullscreen Light &amp; Sound Showcase.</p>
   </footer>
 
   <script>
     const audioEl = document.getElementById("bgAudio");
-    const musicBtn = document.getElementById("musicBtn");
-    const musicLabel = document.getElementById("musicLabel");
-    const fsBtn = document.getElementById("fsBtn");
-    const fsLabel = document.getElementById("fsLabel");
-    const audioNotice = document.getElementById("audioNotice");
+    const enterArenaBtn = document.getElementById("enterArenaBtn");
 
-    let ctx = null;
-    let ambientTimer = null;
-    let isPlaying = false;
-    let autoFullscreenAttempted = false;
+    let audioCtx = null;
+    let synthInterval = null;
+    let beatStep = 0;
 
-    function isFullscreenActive() {
+    function isFullscreenNow() {
       return Boolean(
         document.fullscreenElement ||
         document.webkitFullscreenElement ||
@@ -678,164 +522,89 @@
       );
     }
 
-    function syncFullscreenUI() {
-      const active = isFullscreenActive();
-      fsLabel.textContent = active ? "⤢ Exit Full" : "⛶ Fullscreen";
-      if (active) {
-        audioNotice.classList.add("hidden");
-      }
+    function syncStageState() {
+      document.body.classList.toggle("dj-active", isFullscreenNow());
     }
 
-    async function enterFullscreen() {
-      if (isFullscreenActive()) return;
-      const el = document.documentElement;
-      try {
-        if (el.requestFullscreen) {
-          await el.requestFullscreen({ navigationUI: "hide" });
-        } else if (el.webkitRequestFullscreen) {
-          el.webkitRequestFullscreen();
-        } else if (el.mozRequestFullScreen) {
-          el.mozRequestFullScreen();
-        } else if (el.msRequestFullscreen) {
-          el.msRequestFullscreen();
-        }
-      } catch (e) {
-        // Ignore if browser blocks programmatic fullscreen
+    async function goFullscreen() {
+      if (isFullscreenNow()) {
+        syncStageState();
+        return;
       }
-      syncFullscreenUI();
-    }
-
-    async function exitFullscreen() {
+      const root = document.documentElement;
       try {
-        if (document.exitFullscreen) {
-          await document.exitFullscreen();
-        } else if (document.webkitExitFullscreen) {
-          document.webkitExitFullscreen();
-        } else if (document.mozCancelFullScreen) {
-          document.mozCancelFullScreen();
-        } else if (document.msExitFullscreen) {
-          document.msExitFullscreen();
+        if (root.requestFullscreen) {
+          await root.requestFullscreen({ navigationUI: "hide" });
+        } else if (root.webkitRequestFullscreen) {
+          root.webkitRequestFullscreen();
+        } else if (root.mozRequestFullScreen) {
+          root.mozRequestFullScreen();
+        } else if (root.msRequestFullscreen) {
+          root.msRequestFullscreen();
         }
       } catch (e) {}
-      syncFullscreenUI();
+      syncStageState();
     }
 
-    fsBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (isFullscreenActive()) {
-        exitFullscreen();
-      } else {
-        enterFullscreen();
+    function startSynthFallback() {
+      if (synthInterval) return;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      audioCtx = audioCtx || new AudioContext();
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
       }
+
+      const freqs = [110, 146.83, 164.81, 220];
+      synthInterval = setInterval(() => {
+        if (!audioCtx || audioCtx.state !== "running") return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freqs[beatStep % freqs.length], audioCtx.currentTime);
+
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.04, audioCtx.currentTime + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.36);
+        beatStep++;
+      }, 420);
+    }
+
+    function forcePlayMusic() {
+      audioEl.muted = false;
+      audioEl.volume = 1.0;
+      audioEl.play().catch(() => {
+        startSynthFallback();
+      });
+    }
+
+    function engageArena() {
+      goFullscreen();
+      forcePlayMusic();
+    }
+
+    enterArenaBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      engageArena();
+    });
+
+    // Any click/tap ensures fullscreen + continuous music
+    document.addEventListener("pointerdown", () => {
+      engageArena();
     });
 
     ["fullscreenchange", "webkitfullscreenchange", "mozfullscreenchange", "MSFullscreenChange"].forEach(evt => {
-      document.addEventListener(evt, syncFullscreenUI);
-    });
-
-    function startAmbientFallback() {
-      if (ambientTimer) return;
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return;
-      ctx = ctx || new AudioContext();
-      if (ctx.state === "suspended") ctx.resume();
-
-      const notes = [220, 277.18, 329.63, 440];
-      let idx = 0;
-
-      const playSoftNote = () => {
-        if (!isPlaying || !ctx) return;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(notes[idx % notes.length], ctx.currentTime);
-
-        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.035, ctx.currentTime + 0.4);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 2.4);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 2.5);
-        idx++;
-      };
-
-      playSoftNote();
-      ambientTimer = setInterval(playSoftNote, 2200);
-    }
-
-    function stopAmbientFallback() {
-      if (ambientTimer) {
-        clearInterval(ambientTimer);
-        ambientTimer = null;
-      }
-      if (ctx && ctx.state === "running") {
-        ctx.suspend();
-      }
-    }
-
-    function updateAudioUI(playing) {
-      isPlaying = playing;
-      musicBtn.classList.toggle("playing", playing);
-      musicLabel.textContent = playing ? "Audio On" : "Audio Off";
-      if (playing && isFullscreenActive()) {
-        audioNotice.classList.add("hidden");
-      }
-    }
-
-    function startMusicWithFallback() {
-      audioEl.play().then(() => {
-        updateAudioUI(true);
-      }).catch(() => {
-        startAmbientFallback();
-        updateAudioUI(true);
-      });
-    }
-
-    function pauseMusic() {
-      audioEl.pause();
-      stopAmbientFallback();
-      updateAudioUI(false);
-    }
-
-    musicBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (isPlaying) {
-        pauseMusic();
-      } else {
-        startMusicWithFallback();
-      }
+      document.addEventListener(evt, syncStageState);
     });
 
     window.addEventListener("load", () => {
-      audioEl.play().then(() => {
-        updateAudioUI(true);
-      }).catch(() => {
-        updateAudioUI(false);
-      });
-
-      // Try fullscreen on load (works only in certain standalone/trusted contexts)
-      if (!autoFullscreenAttempted) {
-        autoFullscreenAttempted = true;
-        enterFullscreen();
-      }
-    });
-
-    // First click/tap anywhere triggers fullscreen + music
-    const unlockAllOnce = () => {
-      enterFullscreen();
-      if (!isPlaying) {
-        startMusicWithFallback();
-      }
-      document.removeEventListener("pointerdown", unlockAllOnce);
-    };
-    document.addEventListener("pointerdown", unlockAllOnce);
-
-    document.getElementById("inquiryForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      document.getElementById("cStatus").style.display = "block";
-      this.reset();
+      forcePlayMusic();
+      goFullscreen();
     });
   </script>
 </body>
